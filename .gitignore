@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+## Credenciais do banco de dados
+secrets.properties
