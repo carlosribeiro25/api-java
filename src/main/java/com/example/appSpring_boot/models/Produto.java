@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @AllArgsConstructor
+@NoArgsConstructor
 @Builder
 @Setter
 @Getter
@@ -21,7 +22,6 @@ public class Produto {
     @Column(nullable = false)
     private Double preco;
 
-    public Produto() {}
 
     public Produto(String nome, Double preco) {
         this.nome = nome;

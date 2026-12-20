@@ -1,23 +1,22 @@
 package com.example.appSpring_boot.security;
 
-import io.jsonwebtoken.ClaimsMutator;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
-import lombok.Builder;
+
 
 import java.security.Key;
 import java.util.Date;
 
 public class JwtUtil {
     private static final Key key = Keys.secretKeyFor(SignatureAlgorithm.HS256);
-    private static final long EXPIRATIO_TIME = 864000000;
+    private static final long EXPIRATION_TIME = 86400000;
 
-    public static String generatedToken(String email) {
+    public static String generatedToken(String userName) {
         return Jwts.builder()
-                .setSubject(email)
-                .setExpiration(new Date(System.currentTimeMillis() + EXPIRATIO_TIME))
+                .setSubject(userName)
+                .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME))
                 .signWith(key, SignatureAlgorithm.HS256)
                 .compact();
     }
