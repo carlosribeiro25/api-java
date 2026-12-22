@@ -34,3 +34,4 @@ build/
 
 ## Credenciais do banco de dados
 secrets.properties
+http-requests.http
