@@ -3,12 +3,10 @@ package com.example.appSpring_boot.controle;
 import com.example.appSpring_boot.models.Usuario;
 import com.example.appSpring_boot.security.JwtUtil;
 import com.example.appSpring_boot.services.UsuarioService;
-import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -49,7 +47,7 @@ public class AuthController {
         Optional<Usuario> usuario = usuarioService.listaUsuarioPorEmail(request.get("email"));
 
         if (usuario.isEmpty() || !passwordEncoder.matches(request.get("password"), usuario.get().getPassword())) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Credenciais inválidas");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Credenciais inválidas, verifique se o email ou senha estão corretos.");
         }
 
         String token = jwtUtil.generatedToken(usuario.get().getEmail());
@@ -65,6 +63,20 @@ public class AuthController {
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .body(Map.of("Message", "Login realizado com sucesso"));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout() {
+        ResponseCookie cookie = ResponseCookie.from("token", "")
+                .httpOnly(true)
+                .secure(false)
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(0)
+                .build();
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .body(Map.of("mensagem", "Logout realizado com sucesso"));
     }
 
 }
