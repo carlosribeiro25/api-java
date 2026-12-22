@@ -25,9 +25,5 @@ public class Usuario {
     @Column(unique = true, length = 100)
     private String email;
 
-    public Usuario(String userName,String email, String password) {
-        this.userName = userName;
-        this.email = email;
-        this.password = password;
-    }
+
 }
