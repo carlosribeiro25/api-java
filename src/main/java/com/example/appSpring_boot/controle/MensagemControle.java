@@ -10,14 +10,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api")
 public class MensagemControle {
 
-    @Autowired
-    MensagemService mensagemService;
-
+    private final MensagemService mensagemService;
     public MensagemControle(MensagemService mensagemService) {
         this.mensagemService = mensagemService;
     }
 
-    @GetMapping("/mensagem")
+    @GetMapping("/menssagem")
     public String obterMensagem() {
         return mensagemService.obterMensagem();
     }
