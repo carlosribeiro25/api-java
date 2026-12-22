@@ -24,8 +24,11 @@ public class UsuarioService {
     }
 
     public Usuario cadastroUsuario(String userName, String email, String password) {
-        String senhaCriptografada = passwordEncoder.encode(password);
-        Usuario usuario = new Usuario(userName, email, senhaCriptografada);
+        passwordEncoder.encode(password);
+        Usuario usuario = Usuario.builder()
+                .userName(userName)
+                .email(email).password(passwordEncoder.encode(password))
+                .build();
 
         return usuarioRepository.save(usuario);
     }
