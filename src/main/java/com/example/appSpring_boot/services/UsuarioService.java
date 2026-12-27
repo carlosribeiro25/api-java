@@ -1,5 +1,8 @@
 package com.example.appSpring_boot.services;
 
+import com.example.appSpring_boot.DataTrasferObject.usuario.UsuarioResponseDTO;
+import com.example.appSpring_boot.DataTrasferObject.usuario.UsuarioUpdateDTO;
+import com.example.appSpring_boot.exceptions.DuplicateDataException;
 import com.example.appSpring_boot.exceptions.RecursoNaoEncontradoException;
 import com.example.appSpring_boot.models.Usuario;
 import com.example.appSpring_boot.repository.UsuarioRepository;
@@ -9,7 +12,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
+import java.util.List;
 
 @Service
 public class UsuarioService {
@@ -23,47 +26,59 @@ public class UsuarioService {
         this.passwordEncoder = new BCryptPasswordEncoder();
     }
 
-    public Usuario cadastroUsuario(String userName, String email, String password) {
-        passwordEncoder.encode(password);
+    public UsuarioResponseDTO usuarioResponseDTO(Usuario usuario) {
+        return new UsuarioResponseDTO(
+                usuario.getId(),
+                usuario.getUserName(),
+                usuario.getEmail()
+        );
+    }
+
+    public Usuario cadastroUsuario(String userName, String email, String password) throws DuplicateDataException {
+        if (usuarioRepository.existsByEmail(email)) {
+            throw new DuplicateDataException("Email já cadastrado no sistema. Adicione um novo email para continuar.");
+        }
+
         Usuario usuario = Usuario.builder()
                 .userName(userName)
-                .email(email).password(passwordEncoder.encode(password))
+                .email(email)
+                .password(passwordEncoder.encode(password))
                 .build();
 
         return usuarioRepository.save(usuario);
     }
 
-    public Optional<Usuario> findById(Long id) {
-        return usuarioRepository.findById(id);
+    public Usuario findById(Long id) {
+        return usuarioRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário com id " + id + " nao encontrado."));
     }
 
-    public Optional<Usuario> listaUsuarioPorEmail(String email) {
-        return usuarioRepository.findByEmail(email);
+    public Usuario listaUsuarioPorEmail(String email) {
+        return usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario com id " + email + " nao encontrado."));
     }
 
-    public Optional<Usuario> buscaUserName(String userName) {
-        return usuarioRepository.findByUserName(userName);
+    @Transactional()
+    public List<UsuarioResponseDTO> listUsuarios() {
+        return usuarioRepository.findAll()
+                .stream()
+                .map(this::usuarioResponseDTO)
+                .toList();
     }
 
     @Transactional
-    public void atualizarUsuario(Long id, Usuario usuario) {
+    public Usuario atualizarUsuario(Long id, UsuarioUpdateDTO usuarioUpdateDTO) {
         Usuario usuarioEntity = usuarioRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
                         "Usuário com id " + id + " não encontrado."));
 
-        if (usuario.getUserName() != null && !usuario.getUserName().isBlank()) {
-            usuarioEntity.setUserName(usuario.getUserName());
-        }
+        if (usuarioUpdateDTO.userName() != null && !usuarioUpdateDTO.userName().isBlank())
+            usuarioEntity.setUserName(usuarioUpdateDTO.userName());
 
-        if (usuario.getEmail() != null && !usuario.getEmail().isBlank()) {
-            usuarioEntity.setEmail(usuario.getEmail());
-        }
+        if (usuarioUpdateDTO.email() != null && !usuarioUpdateDTO.email().isBlank())
+            usuarioEntity.setEmail(usuarioUpdateDTO.email());
 
-        if (usuario.getPassword() != null && !usuario.getPassword().isBlank()) {
-            usuarioEntity.setPassword(passwordEncoder.encode(usuario.getPassword()));
-        }
-
-        usuarioRepository.save(usuarioEntity);
+        return usuarioEntity;
     }
 
     public void deletarUsuarioPorId(Long id) {
@@ -72,5 +87,9 @@ public class UsuarioService {
         }
 
         usuarioRepository.deleteById(id);
+    }
+
+    public UsuarioResponseDTO toUsuarioResponseDTO(Usuario usuarioEntity) {
+        return null;
     }
 }

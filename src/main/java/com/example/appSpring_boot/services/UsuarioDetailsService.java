@@ -21,7 +21,7 @@ public class UsuarioDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(@NonNull String login) throws UsernameNotFoundException {
         Usuario usuario = usuarioRepository.findByEmail(login)
                 .or(() -> usuarioRepository.findByUserName(login))
-                .orElseThrow(() -> new UsernameNotFoundException("Usuario nao encontrado."));
+                .orElseThrow(() -> new UsernameNotFoundException("Usuário nao encontrado."));
         return User.builder()
                 .username(usuario.getUserName())
                 .password(usuario.getPassword())

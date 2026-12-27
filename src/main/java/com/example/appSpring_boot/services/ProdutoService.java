@@ -3,15 +3,15 @@ package com.example.appSpring_boot.services;
 import com.example.appSpring_boot.exceptions.RecursoNaoEncontradoException;
 import com.example.appSpring_boot.models.Produto;
 import com.example.appSpring_boot.repository.ProdutoRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
 public class ProdutoService {
-    @Autowired
-    private ProdutoRepository produtoRepository;
+
+    private final ProdutoRepository produtoRepository;
 
     public ProdutoService(ProdutoRepository produtoRepository) {
         this.produtoRepository = produtoRepository;
@@ -30,19 +30,15 @@ public class ProdutoService {
         return produtoRepository.save(produto);
     }
 
-    public void atualizarProduto(Long id, Produto produto) {
+    @Transactional
+    public Produto atualizarProduto(Long id, Produto produto) {
         Produto produtoEntity = produtoRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Produto com id " + id + " não encontrado."));
 
-        Produto produtoAtualizado = Produto.builder()
-                .id(produtoEntity.getId())
-                .nome(produto.getNome() != null ? produto.getNome()
-                        : produtoEntity.getNome())
-                .preco(produto.getPreco() != null ? produto.getPreco()
-                        : produtoEntity.getPreco())
-                .build();
+        if (produto.getNome() != null) produtoEntity.setNome(produto.getNome());
+        if (produto.getPreco() != null) produtoEntity.setPreco(produto.getPreco());
 
-        produtoRepository.save(produtoAtualizado);
+        return produtoEntity;
     }
 
     public void deleteProduto(Long id) {
