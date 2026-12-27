@@ -1,4 +1,3 @@
 package com.example.appSpring_boot.response;
 
-public class ApiResponse {
-}
+public record ApiResponse(String message) {}
