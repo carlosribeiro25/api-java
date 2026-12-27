@@ -1,9 +1,11 @@
 package com.example.appSpring_boot.controle;
 
+import com.example.appSpring_boot.DataTrasferObject.usuario.UsuarioResponseDTO;
+import com.example.appSpring_boot.DataTrasferObject.usuario.UsuarioUpdateDTO;
 import com.example.appSpring_boot.models.Usuario;
 import com.example.appSpring_boot.response.ApiResponse;
 import com.example.appSpring_boot.services.UsuarioService;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -12,18 +14,26 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/usuarios")
-public class UsuarioContoller {
-    @Autowired
-    private UsuarioService usuarioService;
+public class UsuarioController {
+
+    private final UsuarioService usuarioService;
     
-    public UsuarioContoller(UsuarioService usuarioService) {
+    public UsuarioController(UsuarioService usuarioService) {
         this.usuarioService = usuarioService;
     }
 
+    @GetMapping
+    public ResponseEntity<List<UsuarioResponseDTO>> listaDeUsuarios() {
+        return ResponseEntity.ok(usuarioService.listUsuarios());
+    }
+
     @GetMapping("/{id}")
-    public ResponseEntity<?> getUsuarioPorId(@PathVariable Long id) {
+    public ResponseEntity<UsuarioResponseDTO> getUsuarioPorId(@PathVariable Long id) {
         Usuario usuario = usuarioService.findById(id);
-        return ResponseEntity.ok(usuario);
+
+        UsuarioResponseDTO usuarioDTO = usuarioService.usuarioResponseDTO(usuario);
+
+        return ResponseEntity.ok(usuarioDTO);
     }
 
     @GetMapping("/email")
@@ -32,16 +42,13 @@ public class UsuarioContoller {
         return ResponseEntity.ok(usuario);
     }
 
-    @GetMapping
-    public List<Usuario> usuarioList() {
-        return usuarioService.listUsuarios();
-    }
-
     @PatchMapping("/atualizar/{id}")
-    public ResponseEntity<Usuario> atualizarUsuario(@PathVariable Long id,@RequestBody Usuario usuario) {
-        Usuario usuarioEntity = usuarioService.atualizarUsuario(id, usuario);
+    public ResponseEntity<UsuarioResponseDTO> atualizarUsuario(@PathVariable Long id, @Valid @RequestBody UsuarioUpdateDTO usuarioUpdateDTO) {
+        Usuario usuarioEntity = usuarioService.atualizarUsuario(id, usuarioUpdateDTO);
 
-        return ResponseEntity.ok(usuarioEntity);
+        UsuarioResponseDTO usuarioDTO = usuarioService.toUsuarioResponseDTO(usuarioEntity);
+
+        return ResponseEntity.ok(usuarioDTO);
     }
 
     @DeleteMapping("/deletar/{id}")
@@ -52,11 +59,4 @@ public class UsuarioContoller {
                 new ApiResponse("Usuário deletado com sucesso!")
         );
     }
-
-
-
-
-
-
-
 }
