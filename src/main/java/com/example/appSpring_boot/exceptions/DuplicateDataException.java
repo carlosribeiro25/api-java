@@ -1,7 +1,7 @@
 package com.example.appSpring_boot.exceptions;
 
-public class DuplicateData extends RuntimeException {
-    public DuplicateData(String message) {
+public class DuplicateDataException extends RuntimeException {
+    public DuplicateDataException(String message) {
         super(message);
     }
 }
