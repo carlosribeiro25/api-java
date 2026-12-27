@@ -44,7 +44,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> request) {
-        Optional<Usuario> usuario = usuarioService.listaUsuarioPorEmail(request.get("email"));
+        Optional<Usuario> usuario = Optional.ofNullable(usuarioService.listaUsuarioPorEmail(request.get("email")));
 
         if (usuario.isEmpty() || !passwordEncoder.matches(request.get("password"), usuario.get().getPassword())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Credenciais inválidas, verifique se o email ou senha estão corretos.");
