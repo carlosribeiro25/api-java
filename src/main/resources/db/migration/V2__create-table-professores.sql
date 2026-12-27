@@ -1,0 +1,7 @@
+CREATE TABLE professores
+(
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nome_professor VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(70) NOT NULL
+);
